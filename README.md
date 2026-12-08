@@ -1,76 +1,90 @@
 # Porter
 
-Porter is a working room-readiness demo for **Alder House Hotel**, a fictional 12-room property. The front desk tracks arrivals, housekeeping completes room checks, and maintenance submits photo evidence for review. Each browser starts with its own shift. Opening the same desk link in another browser joins that shift.
+Porter is a room-readiness demo for Alder House Hotel, a fictional 12-room property. Housekeeping reports a torn curtain before a 3 p.m. check-in, maintenance sends a photo of the replacement, and the front desk reviews the repair and releases the room.
+
+![The front desk tracks 12 arrivals. Six rooms are ready for check-in, and Room 204 is on hold for a torn curtain.](screenshots/01-front-desk-arrivals.png)
+
+<details>
+<summary>More screenshots · Housekeeping, maintenance, repair review, and shift handover</summary>
+
+**Housekeeping picks up Room 102 and completes the turnover**
+
+<p>
+  <a href="screenshots/02-housekeeping-assignments.png"><img src="screenshots/02-housekeeping-assignments.png" width="350" alt="Housekeeping’s phone queue groups assignments by arrival time. Room 102 has two of three checks complete."></a>
+  <a href="screenshots/03-housekeeping-room-turnover.png"><img src="screenshots/03-housekeeping-room-turnover.png" width="350" alt="Housekeeping has completed all three checks for Room 102, saved a walkthrough note, and can submit the turnover."></a>
+</p>
+
+**Maintenance verifies the repair and the front desk reviews Room 204**
+
+<p>
+  <a href="screenshots/04-maintenance-verification-photo.png"><img src="screenshots/04-maintenance-verification-photo.png" width="350" alt="Maintenance adds a work note and marks the edge of the replacement curtain on the verification photo for Room 204."></a>
+  <a href="screenshots/05-front-desk-repair-review.png"><img src="screenshots/05-front-desk-repair-review.png" width="350" alt="The front desk compares the torn curtain with the replacement, reads the repair history, and can approve the work or request rework."></a>
+</p>
+
+**Handing the shift to the next team**
+
+![After Room 204 is released, the handover shows seven rooms ready, the lamp repair in Room 105 still open, and Rooms 102 and 303 awaiting release.](screenshots/06-shift-handover.png)
+
+</details>
+
+## Try the demo
+
+Use the workspace switcher in the top bar to follow the same shift across all three roles.
+
+- Start in **Front desk → Tracker**. Room 204 has all three turnover checks complete. Open its priority ticket to see the torn curtain holding up check-in, then close the panel.
+- In **Housekeeping → Assigned to me**, open Room 102’s **Arrival turnover**. Add a note to the final walkthrough, mark it complete, and confirm the submission. **Report issue** lets you send a new repair to maintenance from any room.
+- In **Maintenance → Assigned to me**, open **Replace torn curtain** and choose **Start work**. Choose **Use sample photo → Mark up** to point out the repaired edge. Save with **Use photo**, then choose **Review & submit → Confirm submission**.
+- Return to **Front desk → Work tickets → Awaiting review**. Open the curtain ticket to compare both photos or download the ticket PDF. Choose **Approve repair → View room release → Release room**.
+
+Close the panel and choose **Shift handover → Generate handover**. The next shift sees seven rooms ready and the lamp repair still open in Room 105.
+
+To try a different checklist, open **Front desk → Templates** and choose **Edit → Field preview** on **Guest amenities check**. Close the preview and use **Assign** to send the checklist to Room 206.
 
 ## Run locally
 
-From the project directory on Windows, with Python 3.10+ and Node.js 22.12+ installed, run the launcher.
+Use Python 3.10 or later and Node.js 22.12 or later on Windows. From the project root, run the launcher in PowerShell.
 
-~~~powershell
+```powershell
 .\start.ps1
-~~~
+```
 
-Open [Porter on localhost](http://127.0.0.1:8768). The launcher uses the backend virtual environment, builds the frontend, then serves the whole application from one port. Subsequent runs can use `.\start.ps1 -SkipBuild` after a successful build. Stop the server with Ctrl+C.
+The default demo stores shift records and uploaded photos in `.porter/porter.sqlite3` and generates handovers locally. API keys are optional. [Open Porter in your browser](http://127.0.0.1:8768)
 
-The default setup needs no accounts. SQLite stores room records and uploaded photos in `.porter/porter.sqlite3`. The built-in summary prepares handovers locally. The API reads `backend/.env`. Either service changes only when its `PORTER_..._PROVIDER` selector changes. Environment variables already set in the process take precedence.
+<details>
+<summary>What can I change in <code>backend/.env</code>?</summary>
 
-## Workspaces
-
-The workspace switcher in the top bar opens the selected role's home. The three roles share one shift. The role and open detail are included in the URL, so bookmarks, refresh, and browser Back work during a demo.
-
-| Workspace | Home and actions |
+| Setting | What you can change |
 | --- | --- |
-| [Front desk](http://127.0.0.1:8768/#front-desk/tracker) | Tracker for all arrivals, work tickets, checklist templates, submissions, rework and room release. |
-| [Housekeeping](http://127.0.0.1:8768/#housekeeping/assigned) | **Assigned to me** lists room turnovers and tickets assigned to housekeeping. Open a room, choose a checklist item, save notes or photos, then review and submit the turnover. |
-| [Maintenance](http://127.0.0.1:8768/#maintenance/assigned) | **Assigned to me** lists maintenance repairs. Start the job, attach verification and submit it to front desk. |
+| Shift storage | `PORTER_STORAGE_PROVIDER` selects SQLite (`local`, the default), Azure Blob Storage (`azure`), Google Cloud Storage (`gcs`), or Amazon S3 (`s3`). |
+| Handover assistant | `PORTER_LLM_PROVIDER` selects the built-in summary (`demo`), Ollama (`ollama`), OpenAI (`openai`), Azure OpenAI (`azure`), Gemini (`gemini`), Amazon Bedrock (`bedrock`), or an OpenAI-compatible endpoint (`compatible`). |
+| Model and writing style | `PORTER_LLM_MODEL` selects the model or deployment. `PORTER_LLM_INSTRUCTIONS` adds property-specific guidance for model-generated handovers. |
 
-Both field homes group outstanding work by arrival time and put submitted work in **Completed**. A desk reviewer can reopen a ticket or turnover and send it back with instructions. On the tracker, **Templates** lets front desk edit the order of checklist items, preview the field view, and assign a copy to an unstarted room. Previously assigned copies retain their items.
+Storage and the handover assistant can be switched independently. For example, you can keep the shift in SQLite and use Ollama for the handover. Restart Porter after editing `backend/.env`. **Demo settings** shows the active providers. [Example environment file](backend/.env.example) · [Provider setup and credentials](PROVIDERS.md)
 
-## A two-minute walkthrough
+</details>
 
-1. Start in **Front desk → Tracker**. Twelve arrivals are expected, six rooms have been released, and two are on hold. Open the **Room 204 · Replace torn curtain** priority ticket to see housekeeping's original photo.
-2. Switch to **Maintenance**. In **Assigned to me**, open **Replace torn curtain**, start work and choose **Use sample photo** or upload a verification photo. **Mark up** lets you circle a detail or draw an arrow. Choose **Review & submit → Confirm submission**.
-3. Switch to **Front desk → Work tickets → Awaiting review**. Open the curtain ticket, approve the repair, then choose **View room release → Release room**. The ready count increases. **Download ticket PDF** includes both photos.
-4. To demonstrate housekeeping, switch to **Housekeeping** and open room 102's **Arrival turnover**. Open the final item, add a note or photo, and mark it complete. The review opens with the saved evidence. Choose **Confirm submission** to send it to the desk, or **Keep reviewing** to revisit any item. The desk can release the room or return its checklist for corrections.
-5. Open **Shift handover → Generate handover** for a brief from the updated board. **Demo settings** shows the active providers and setup examples.
+## Try it on two devices
 
-To demonstrate reporting from scratch, switch to **Housekeeping**, open any room, and choose **Report issue**. A new ticket puts even a previously released room on hold. A desk reviewer can request rework and leave instructions. Rework retains the history and requires fresh verification.
+1. Connect the laptop and phone to the same trusted Wi-Fi. Stop the launcher with Ctrl+C and restart it with `.\start.ps1 -SkipBuild -ListenAddress 0.0.0.0`.
+2. On the laptop, open `http://<laptop-LAN-IP>:8768`. In **Front desk → Demo settings → Share this shift**, copy the **Housekeeping** or **Maintenance** link and open it on the phone.
+3. Submit work on the phone and watch it appear at the front desk. **Demo settings → Reset demo** restores the original arrivals and tickets for that shift.
 
-## Services
+<details>
+<summary>Development commands</summary>
 
-| Capability | Default | Other backends |
-| --- | --- | --- |
-| Room, ticket, activity and photo storage | Local SQLite | Azure Blob Storage, Google Cloud Storage, Amazon S3 |
-| Shift handover | Built-in deterministic summary | Local Ollama, OpenAI, Azure OpenAI, Google Gemini, Amazon Bedrock and OpenAI-compatible endpoints |
-| Photo markup and PDF reports | Browser canvas and local Python PDF renderer | Run alongside any selected storage and assistant |
+After the launcher installs the dependencies, run the FastAPI backend and the React frontend in separate PowerShell windows, starting from the project root.
 
-[Provider setup guide](PROVIDERS.md) includes the exact selectors, credentials, install commands, and model settings. [Environment template](backend/.env.example) contains placeholders. The frontend receives provider names and labels. It never needs a provider key.
-
-## Show it on two devices
-
-Run `.\start.ps1 -SkipBuild -ListenAddress 0.0.0.0` on a trusted LAN. Visit `http://<laptop-LAN-IP>:8768` on the laptop. **Front desk → Demo settings → Share this shift** contains links for all three workspaces. Copy the desired workspace link to the phone. The `desk` parameter identifies the shared shift. The board refreshes on focus and every seven seconds while visible and outside an unsaved edit.
-
-**Reset demo** restores just the current desk. A fresh browser profile starts a separate shift. Demo links and role switching are for fictional data and presentation. A permanently public service with paid providers would also need authentication, rate limiting, and a retention policy for uploads. Resetting a shift removes its photo references from the app. Content-addressed uploads remain in the selected store.
-
-## Development
-
-The React/TypeScript frontend uses Vite. The Python API uses FastAPI. During UI work, start the API and frontend in separate terminals.
-
-~~~powershell
-.\backend\.venv\Scripts\python.exe -m pip install -e ./backend
+```powershell
 .\backend\.venv\Scripts\python.exe -m uvicorn porter.api:app --port 8768 --reload
-~~~
+```
 
-~~~powershell
+```powershell
 cd frontend
-npm ci
 npm run dev
-~~~
+```
 
-Open the Vite URL. It proxies `/api` requests to port 8768. `npm run build` type-checks and builds the frontend. From the project root, `.\backend\.venv\Scripts\python.exe -m unittest discover -s backend/tests` runs the workflow and adapter checks.
+Use `npm run build` in `frontend` to type-check and build. From the project root, `.\backend\.venv\Scripts\python.exe -m unittest discover -s backend/tests` runs the workflow and provider tests.
 
-The assignment, evidence, completion and reopen flow adapts the field-inspection pattern to hotel operations. An explicit front desk release connects the repair to the arrival board. Storage uses conditional writes so two team members cannot silently overwrite one another's work.
+</details>
 
-## Demo photography
-
-The [room evidence photos](frontend/public/images) were created with the built-in ImageGen tool. The original evidence prompt requested a housekeeper's close-up of torn oatmeal linen at an oak-framed window. The matching edit kept the viewpoint and replaced the torn curtain panel. The interface uses locally bundled [Inter](frontend/public/fonts/Inter-LICENSE.txt).
+The sample curtain photos were created with ImageGen. [Demo photos](frontend/public/images) · [Inter font license](frontend/public/fonts/Inter-LICENSE.txt)
